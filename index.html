@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coupon Tracker</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1a6e3c;--gl:#e8f5ee;--gm:#2e8b57;
+  --amber:#b45309;--al:#fef3c7;
+  --blue:#1d4ed8;--bl:#eff6ff;
+  --red:#dc2626;--rl:#fef2f2;
+  --purple:#7c3aed;--pl:#f5f3ff;
+  --cvs:#cc0000;--cvsl:#fff0f0;
+  --wag:#e31837;--wagl:#fff5f5;
+  --tgt:#cc0000;--tgtl:#fff0f0;
+  --ralph:#004b87;--ralphl:#eef4fb;
+  --dollar:#00833d;--dollarl:#e8f5ee;
+  --gray:#6b7280;--grayl:#f9fafb;--graym:#e5e7eb;
+  --text:#111827;--border:#e5e7eb;--r:8px;--rl2:12px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;color:var(--text);background:#f3f4f6;padding:20px;min-height:100vh}
+.wrap{max-width:1020px;margin:0 auto}
+h1{font-size:22px;font-weight:700}
+/* inputs */
+label{font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px}
+input,select{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text);background:#fff;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.1)}
+/* layout */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:600px){.g4,.g2{grid-template-columns:1fr 1fr}}
+/* cards */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--rl2);margin-bottom:14px;overflow:hidden}
+.card-hd{padding:13px 17px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none;border-bottom:1px solid transparent}
+.card-hd.open{border-bottom-color:var(--border)}
+.card-hd:hover{background:var(--grayl)}
+.card-bd{padding:16px 18px}
+/* buttons */
+.btn{padding:8px 16px;border-radius:var(--r);border:1px solid var(--border);background:#fff;cursor:pointer;font-size:13px;font-weight:500;color:var(--text)}
+.btn:hover{background:var(--grayl)}.btn:active{transform:scale(.98)}
+.btn-dk{background:var(--text);color:#fff;border-color:var(--text)}.btn-dk:hover{background:#374151}
+.btn-ok{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-ic{background:none;border:none;cursor:pointer;font-size:14px;padding:3px 7px;border-radius:5px;color:var(--gray)}
+.btn-ic:hover{background:var(--graym)}
+.btn-recv{font-size:12px;font-weight:600;padding:5px 12px;border-radius:6px;border:1.5px solid var(--green);background:var(--gl);color:var(--green);cursor:pointer}
+.btn-recv:hover{background:var(--green);color:#fff}
+/* store tabs */
+.tabs{display:flex;flex-wrap:wrap;background:#fff;border:1px solid var(--border);border-radius:var(--rl2);overflow:hidden;margin-bottom:16px}
+.tab{flex:1;padding:13px 10px;text-align:center;cursor:pointer;border:none;background:none;font-size:13px;font-weight:600;color:var(--gray);border-right:1px solid var(--border);min-width:80px}
+.tab:last-child{border-right:none}
+.tab:hover:not(.on){background:var(--grayl)}
+.tab.on.tc{background:var(--cvsl);color:var(--cvs)}
+.tab.on.tw{background:var(--wagl);color:var(--wag)}
+.tab.on.tt{background:var(--tgtl);color:var(--tgt)}
+.tab.on.tr{background:var(--ralphl);color:var(--ralph)}
+.tab.on.td{background:var(--dollarl);color:var(--dollar)}
+/* balance bar */
+.bbar{background:#fff;border:1px solid var(--border);border-radius:var(--rl2);padding:16px 20px;margin-bottom:14px}
+.bnum{font-size:28px;font-weight:700}
+.bnum.cvs{color:var(--cvs)}.bnum.wag{color:var(--wag)}.bnum.tgt{color:var(--tgt)}.bnum.ralph{color:var(--ralph)}.bnum.dollar{color:var(--dollar)}
+.bstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;margin-top:12px}
+.bstat-item p:first-child{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.bstat-item p:last-child{font-size:22px;font-weight:700}
+/* eb row in form */
+.ebrow{background:var(--grayl);border:1px solid var(--border);border-radius:var(--r);padding:11px 14px;margin-bottom:13px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.ebf{display:flex;align-items:center;gap:8px}.ebf label{margin:0;white-space:nowrap}
+.ebf input{width:85px;text-align:center}
+.iu{border-color:var(--amber)!important;background:var(--al)!important}
+.ie{border-color:var(--green)!important;background:var(--gl)!important}
+.ip{border-color:var(--blue)!important;background:var(--bl)!important}
+/* table */
+.tw{overflow-x:auto;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:7px 8px 5px;text-align:left;font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--border);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+td input,td select{padding:5px 6px;font-size:12px}
+.tc2{text-align:center}
+/* pills */
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.p-cvs{background:var(--cvsl);color:var(--cvs)}.p-wag{background:var(--wagl);color:var(--wag)}
+.p-tgt{background:var(--tgtl);color:var(--tgt)}.p-ralph{background:var(--ralphl);color:var(--ralph)}
+.p-dollar{background:var(--dollarl);color:var(--dollar)}
+.p-blue{background:var(--bl);color:var(--blue)}.p-green{background:var(--gl);color:var(--green)}
+.p-amber{background:var(--al);color:var(--amber)}.p-gray{background:var(--graym);color:#374151}
+.p-red{background:var(--rl);color:var(--red)}.p-purple{background:var(--pl);color:var(--purple)}
+/* ledger */
+.trip-hd{padding:11px 16px;background:var(--grayl);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.trip-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.trip-items{padding:0 16px}
+.trip-foot{padding:10px 16px;background:#fafafa;border-top:1px solid var(--border);display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.sf p:first-child{font-size:11px;color:var(--gray);margin-bottom:2px}
+.sf p:last-child{font-size:15px;font-weight:700}
+/* stats */
+.stats{background:#fff;border:1px solid var(--border);border-radius:var(--rl2);padding:14px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-top:6px}
+.stat p:first-child{font-size:11px;color:var(--gray);margin-bottom:3px}
+.stat p:last-child{font-size:18px;font-weight:700}
+.green{color:var(--green)}.amber{color:var(--amber)}
+/* modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-start;justify-content:center;padding:30px 20px;overflow-y:auto}
+.modal-bg.show{display:flex}
+.modal-box{background:#fff;border-radius:var(--rl2);padding:24px;max-width:500px;width:100%;margin:auto;position:relative}
+/* misc */
+.err{color:var(--red);font-size:12px}
+.empty{text-align:center;padding:40px;color:var(--gray)}
+.ff{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fsm{font-size:12px;color:var(--gray)}
+.sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gray);margin-bottom:10px}
+.inv-loc-home{background:#eff6ff;color:#1d4ed8;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700}
+.inv-loc-storage{background:#f5f3ff;color:#7c3aed;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700}
+.inv-loc-btn{font-size:11px;font-weight:700;padding:4px 10px;border-radius:5px;cursor:pointer;border:1.5px solid}
+.inv-transfer{background:#eff6ff;color:#1d4ed8;border-color:#1d4ed8}.inv-transfer:hover{background:#1d4ed8;color:#fff}
+.inv-use{background:#fef2f2;color:#dc2626;border-color:#dc2626}.inv-use:hover{background:#dc2626;color:#fff}
+.inv-incoming-row{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;flex-wrap:wrap;gap:8px">
+    <div><h1>🛒 Coupon Tracker</h1><p style="color:var(--gray);font-size:13px">CVS · Walgreens · Target · Ralphs · Dollar Store</p></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab" id="tab-inv" onclick="switchToInv()" style="background:#1e293b;color:#fff;font-weight:700">📦 Inventory</button>
+    <button class="tab" id="tab-cvs" onclick="switchStore('cvs')">💊 CVS</button>
+    <button class="tab" id="tab-wag" onclick="switchStore('wag')">🟢 Walgreens</button>
+    <button class="tab" id="tab-tgt" onclick="switchStore('tgt')">🎯 Target</button>
+    <button class="tab" id="tab-ralph" onclick="switchStore('ralph')">🛒 Ralphs</button>
+    <button class="tab" id="tab-dollar" onclick="switchStore('dollar')">💲 Dollar Store</button>
+  </div>
+
+  <!-- BALANCE BAR -->
+  <div class="bbar">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+      <div>
+        <div style="font-size:12px;color:var(--gray);margin-bottom:4px" id="bal-label">ExtraBucks Balance</div>
+        <div class="bnum cvs" id="bal-num">$0.00</div>
+        <div style="font-size:12px;color:var(--gray);margin-top:4px" id="bal-sub"></div>
+      </div>
+      <button class="btn btn-sm" onclick="toggleEditBal()">Edit starting balance</button>
+    </div>
+    <div id="bal-edit" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <label style="margin:0">Starting balance ($)</label>
+        <input type="number" id="bal-start-in" style="width:100px;text-align:center" min="0" step="0.01"/>
+        <button class="btn btn-sm btn-dk" onclick="saveStartBal()">Save</button>
+        <span id="bal-hint" style="font-size:12px;color:var(--gray)"></span>
+      </div>
+    </div>
+    <div class="bstat">
+      <div class="bstat-item"><p style="color:var(--amber)">⏳ Pending</p><p style="color:var(--amber)" id="bal-pending">$0.00</p></div>
+      <div class="bstat-item"><p style="color:var(--green)">Earned (tracked)</p><p style="color:var(--green)" id="bal-earned">$0.00</p></div>
+      <div class="bstat-item"><p style="color:var(--amber)">Used (tracked)</p><p style="color:var(--amber)" id="bal-used">$0.00</p></div>
+    </div>
+  </div>
+
+  <!-- PENDING REWARDS -->
+  <div class="card">
+    <div class="card-hd" id="pend-hd" onclick="toggleSection('pend-bd','pend-hd','pend-chev')">
+      <span style="font-weight:600;font-size:15px">⏳ Pending Rewards <span id="pend-badge" style="font-size:12px;font-weight:400;color:var(--amber)"></span></span>
+      <span id="pend-chev">▼</span>
+    </div>
+    <div id="pend-bd" class="card-bd" style="display:none">
+      <p style="font-size:12px;color:var(--gray);margin-bottom:12px">Add rewards you know you earned but haven't confirmed on your card. Click <b>Mark Received</b> once it posts.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-end">
+        <div><label>Description</label><input id="p-desc" placeholder="e.g. $10 EB spend $30 on Hello products" style="width:240px"/></div>
+        <div><label>Amount ($)</label><input type="number" id="p-amt" min="0" step="0.01" placeholder="0.00" style="width:90px;text-align:center"/></div>
+        <div><label>Expires</label><input type="date" id="p-exp" style="width:140px"/></div>
+        <div><label>Note</label><input id="p-note" placeholder="e.g. Dove trip May 29" style="width:160px"/></div>
+        <button class="btn btn-dk btn-sm" onclick="addPending()">+ Add</button>
+      </div>
+      <div id="pend-list"></div>
+    </div>
+  </div>
+
+  <!-- LOG FORM -->
+  <div class="card">
+    <div class="card-hd" id="form-hd" onclick="toggleSection('form-bd','form-hd','form-chev')">
+      <span style="font-weight:600;font-size:15px">➕ Log a new trip</span>
+      <span id="form-chev">▼</span>
+    </div>
+    <div id="form-bd" class="card-bd" style="display:none">
+      <div class="g4">
+        <div><label>Store</label><input id="f-store" value="CVS"/></div>
+        <div><label>Date</label><input type="date" id="f-date"/></div>
+        <div><label>Type</label><select id="f-type"><option>Pickup</option><option>Shipping</option><option>Same-day delivery</option><option>Delivery</option></select></div>
+        <div><label>Status</label><select id="f-status"><option>Pending</option><option>Ready for pickup</option><option>Delivered</option><option>Cancelled</option></select></div>
+      </div>
+      <div class="ebrow">
+        <span style="font-size:13px;color:var(--gray)">Balance: <b class="green" id="f-bal">$0.00</b></span>
+        <div class="ebf"><label id="f-used-lbl">Rewards used ($)</label><input type="number" id="f-used" class="iu" min="0" step="0.01" placeholder="0.00" oninput="recalc()"/></div>
+        <div class="ebf"><label>Promo code ($)</label><input type="number" id="f-promo" class="ip" min="0" step="0.01" placeholder="0.00" oninput="recalc()"/></div>
+        <div class="ebf"><label id="f-orderre-lbl">Order-level reward ($) <span style="font-weight:400;text-transform:none">e.g. spend $50→$15</span></label><input type="number" id="f-orderre" class="ie" min="0" step="0.01" placeholder="0.00" oninput="recalc()"/></div>
+      </div>
+      <div class="tw">
+        <table id="f-tbl">
+          <thead><tr>
+            <th style="min-width:180px">Item name</th>
+            <th style="min-width:72px">Reg $</th>
+            <th style="min-width:300px">Coupons stacked · deal note</th>
+            <th style="min-width:48px">Qty</th>
+            <th style="min-width:85px">Item EB $</th>
+            <th class="tc2" style="min-width:70px">You pay</th>
+            <th class="tc2" style="min-width:70px">You save</th>
+            <th style="min-width:32px"></th>
+          </tr></thead>
+          <tbody id="f-rows"></tbody>
+        </table>
+      </div>
+      <div class="ff">
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-sm" onclick="addRow()">+ Add item</button>
+          <span class="err" id="f-err"></span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <span class="fsm" id="f-sum"></span>
+          <button class="btn btn-dk" id="f-submit" onclick="submitTrip()">Submit trip</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEDGER -->
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <div class="sec" style="margin:0">Ledger</div>
+    <span id="trip-count" style="font-size:13px;color:var(--gray)"></span>
+  </div>
+  <div id="ledger"></div>
+  <div id="stats" class="stats" style="display:none"></div>
+  <!-- INVENTORY PANEL (hidden by default) -->
+  <div id="inv-panel" style="display:none">
+
+    <!-- INCOMING -->
+    <div class="card">
+      <div class="card-hd open" style="cursor:default">
+        <span style="font-weight:700;font-size:15px">📥 Incoming <span id="inv-incoming-count" style="font-size:12px;font-weight:400;color:var(--amber)"></span></span>
+        <span style="font-size:12px;color:var(--gray)">Items from pending/in-progress trips</span>
+      </div>
+      <div class="card-bd" style="padding:0">
+        <div id="inv-incoming-list"></div>
+      </div>
+    </div>
+
+    <!-- INVENTORY TABLE -->
+    <div class="card">
+      <div class="card-hd open" style="cursor:default;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-weight:700;font-size:15px">🗄️ Inventory</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span id="inv-item-count" style="font-size:12px;color:var(--gray)"></span>
+          <button class="btn btn-sm btn-dk" onclick="openAddInv()">+ Add manually</button>
+        </div>
+      </div>
+      <div class="card-bd" style="padding:0">
+        <div id="inv-table-wrap" class="tw"></div>
+      </div>
+    </div>
+
+    <!-- TRANSACTION LOG -->
+    <div class="card">
+      <div class="card-hd" id="txlog-hd" onclick="toggleSection('txlog-bd','txlog-hd','txlog-chev')">
+        <span style="font-weight:700;font-size:15px">📋 Transaction Log</span>
+        <span id="txlog-chev">▼</span>
+      </div>
+      <div id="txlog-bd" class="card-bd" style="display:none;padding:0">
+        <div id="inv-txlog"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ADD INVENTORY MODAL -->
+<div class="modal-bg" id="add-inv-modal">
+  <div class="modal-box" style="max-width:420px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <h2 style="font-size:17px;font-weight:700">Add to Inventory</h2>
+      <button class="btn-ic" onclick="closeAddInv()" style="font-size:20px">✕</button>
+    </div>
+    <div style="margin-bottom:10px"><label>Item name &amp; size</label><input type="text" id="ai-name" placeholder="e.g. Dove Body Wash 30.6 OZ"/></div>
+    <div class="g2" style="margin-bottom:10px">
+      <div><label>Qty</label><input type="number" id="ai-qty" min="1" step="1" value="1" style="text-align:center"/></div>
+      <div><label>Location</label><select id="ai-loc"><option>Home</option><option>Storage</option></select></div>
+    </div>
+    <div style="margin-bottom:16px"><label>Note (optional)</label><input type="text" id="ai-note" placeholder="e.g. from CVS May 29"/></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" onclick="closeAddInv()">Cancel</button>
+      <button class="btn btn-dk" onclick="saveAddInv()">Add to inventory</button>
+    </div>
+  </div>
+</div>
+
+<!-- TRANSFER / USE MODAL -->
+<div class="modal-bg" id="inv-action-modal">
+  <div class="modal-box" style="max-width:420px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h2 style="font-size:17px;font-weight:700" id="iam-title">Transfer Item</h2>
+      <button class="btn-ic" onclick="closeInvAction()" style="font-size:20px">✕</button>
+    </div>
+    <p id="iam-item-name" style="font-size:14px;font-weight:600;margin-bottom:14px;color:var(--gray)"></p>
+    <div id="iam-fields"></div>
+    <div style="margin-bottom:16px"><label>Note (optional)</label><input type="text" id="iam-note" placeholder="e.g. moving to bathroom"/></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" onclick="closeInvAction()">Cancel</button>
+      <button class="btn btn-dk" id="iam-save-btn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-bg" id="edit-modal">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+      <h2 style="font-size:17px;font-weight:700">Edit trip</h2>
+      <button class="btn-ic" onclick="closeEdit()" style="font-size:20px;line-height:1">✕</button>
+    </div>
+    <div class="g2">
+      <div><label>Status</label>
+        <select id="e-status"><option>Pending</option><option>Ready for pickup</option><option>Delivered</option><option>Cancelled</option></select>
+      </div>
+      <div><label>Type</label>
+        <select id="e-type"><option>Pickup</option><option>Shipping</option><option>Same-day delivery</option><option>Delivery</option></select>
+      </div>
+    </div>
+    <div style="background:var(--gl);border:1px solid rgba(26,110,60,.25);border-radius:var(--r);padding:14px;margin-bottom:12px">
+      <p style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:10px">Rewards Earned ← update when they post</p>
+      <div class="g2" style="margin-bottom:8px">
+        <div><label style="color:var(--green)">Order-level reward ($)<br><span style="font-weight:400;text-transform:none">e.g. spend $50→$15 EB</span></label>
+          <input type="number" id="e-order-re" class="ie" min="0" step="0.01" placeholder="0.00" oninput="updateETotal()"/>
+        </div>
+        <div><label style="color:var(--green)">Item-level total ($)<br><span style="font-weight:400;text-transform:none">sum of per-item rewards</span></label>
+          <input type="number" id="e-item-re" class="ie" min="0" step="0.01" placeholder="0.00" oninput="updateETotal()"/>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--green)">Total earned = <b id="e-total-re">$0.00</b></p>
+    </div>
+    <div class="g2">
+      <div><label id="e-used-lbl">Rewards used ($)</label>
+        <input type="number" id="e-used" class="iu" min="0" step="0.01" placeholder="0.00"/>
+      </div>
+      <div><label>Promo/code ($)</label>
+        <input type="number" id="e-promo" class="ip" min="0" step="0.01" placeholder="0.00"/>
+      </div>
+    </div>
+    <div style="margin-bottom:16px"><label>Notes</label>
+      <input type="text" id="e-notes" placeholder="e.g. EB posted 6/3..."/>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button class="btn" onclick="closeEdit()">Cancel</button>
+      <button class="btn btn-dk" onclick="saveEdit()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── SUPABASE ─────────────────────────────────────────────
+const SB_URL = "https://vfodclwiiqsmwpggpusx.supabase.co";
+const SB_KEY = "sb_publishable_GFEBwNx_jY7zGuf9hz_xtg_U2Hokday";
+const sb = supabase.createClient(SB_URL, SB_KEY);
+
+async function syncToCloud(storeKey) {
+  try {
+    const d = D[storeKey];
+    if(!d) return;
+    // upsert each trip
+    for(const t of d.trips.filter(Boolean)) {
+      await sb.from("trips").upsert({id:t.id, store_key:storeKey, data:t});
+    }
+    // upsert balance + pending
+    await sb.from("balances").upsert({store_key:storeKey, bal:d.bal, pending:d.pending});
+  } catch(e) { console.warn("Sync error:", e); }
+}
+
+async function syncInvToCloud() {
+  try {
+    await sb.from("inventory").upsert({id:"main", data:INV});
+  } catch(e) { console.warn("Inv sync error:", e); }
+}
+
+async function loadFromCloud() {
+  try {
+    // Load all trips
+    const {data:trips} = await sb.from("trips").select("*");
+    if(trips && trips.length) {
+      const grouped = {};
+      trips.forEach(row => {
+        if(!grouped[row.store_key]) grouped[row.store_key] = [];
+        grouped[row.store_key].push(row.data);
+      });
+      Object.keys(grouped).forEach(s => {
+        if(D[s]) D[s].trips = grouped[s];
+      });
+    }
+    // Load balances
+    const {data:bals} = await sb.from("balances").select("*");
+    if(bals && bals.length) {
+      bals.forEach(row => {
+        if(D[row.store_key]) {
+          D[row.store_key].bal = row.bal;
+          D[row.store_key].pending = row.pending || [];
+        }
+      });
+    }
+    // Load inventory
+    const {data:invRows} = await sb.from("inventory").select("*");
+    if(invRows && invRows.length && invRows[0].data) {
+      INV = invRows[0].data;
+    }
+    return true;
+  } catch(e) { console.warn("Load error:", e); return false; }
+}
+
+// ─── CONFIG ───────────────────────────────────────────────
+const STORES = {
+  cvs:   {name:"CVS",   short:"EB",     rLabel:"ExtraBucks",         tabCls:"tc", hint:"Current CVS app balance",          storeKey:"ct-cvs-trips",  balKey:"ct-cvs-bal",  pendKey:"ct-cvs-pend",  defBal:12.20},
+  wag:   {name:"Walgreens", short:"Cash", rLabel:"myWalgreens Cash",  tabCls:"tw", hint:"Current Walgreens Cash balance",   storeKey:"ct-wag-trips",  balKey:"ct-wag-bal",  pendKey:"ct-wag-pend",  defBal:0},
+  tgt:   {name:"Target",short:"Circle",  rLabel:"Target Circle",      tabCls:"tt", hint:"Current Target Circle balance",    storeKey:"ct-tgt-trips",  balKey:"ct-tgt-bal",  pendKey:"ct-tgt-pend",  defBal:0},
+  ralph: {name:"Ralphs",short:"Rewards", rLabel:"Ralphs Rewards",     tabCls:"tr", hint:"Current Ralphs rewards balance",   storeKey:"ct-ralph-trips",balKey:"ct-ralph-bal",pendKey:"ct-ralph-pend",defBal:0},
+  dollar:{name:"Dollar Store",short:"Rewards",rLabel:"Dollar Store Rewards",tabCls:"td",hint:"Current balance",storeKey:"ct-dollar-trips",balKey:"ct-dollar-bal",pendKey:"ct-dollar-pend",defBal:0},
+};
+const DISC = ["Sale price","Mfr coupon","CVS coupon","WAG coupon","Target Circle","Ralphs Digital","Store coupon","BOGO 50%","BOGO free","None"];
+const NO_AMT = new Set(["BOGO 50%","BOGO free","None"]);
+const COUPON_TYPES = new Set(["Mfr coupon","CVS coupon","WAG coupon","Target Circle","Ralphs Digital","Store coupon"]);
+const TYPE_PILL = {Pickup:"p-blue",Shipping:"p-gray","Same-day delivery":"p-green",Delivery:"p-green"};
+const STAT_PILL = {Pending:"p-amber","Ready for pickup":"p-green",Delivered:"p-green",Cancelled:"p-red"};
+
+let cur = "cvs";
+let D = {}; // {cvs:{trips:[],bal:12.20,pending:[]}, ...}
+let rid = 0, editId = null;
+
+const $ = id => document.getElementById(id);
+const f$ = n => "$" + Math.abs(parseFloat(n)||0).toFixed(2);
+const pct = n => (n*100).toFixed(1)+"%";
+const set = (id,v,cls) => { const el=$(id); if(!el)return; el.textContent=v; if(cls)el.className=cls; };
+
+// ─── STORAGE ─────────────────────────────────────────────
+function saveStore(s) {
+  const st = STORES[s], d = D[s];
+  if(!st||!d) return;
+  localStorage.setItem(st.storeKey, JSON.stringify(d.trips));
+  localStorage.setItem(st.balKey, String(d.bal));
+  localStorage.setItem(st.pendKey, JSON.stringify(d.pending));
+  syncToCloud(s); // async, fire and forget
+}
+function saveAll() { Object.keys(STORES).forEach(saveStore); }
+
+// ─── BALANCE ─────────────────────────────────────────────
+function getAvailable(s) {
+  const d = D[s];
+  const tripNet = d.trips.filter(Boolean).reduce((a,t) => a+(t.re||0)-(t.ru||0), 0);
+  const received = d.pending.filter(p=>p.status==="received").reduce((a,p)=>a+(p.amt||0),0);
+  return d.bal + tripNet + received;
+}
+function getPending(s) {
+  return D[s].pending.filter(p=>p.status==="pending").reduce((a,p)=>a+(p.amt||0),0);
+}
+
+// ─── CALC ─────────────────────────────────────────────────
+function calcItem(reg, discounts, qty) {
+  reg = parseFloat(reg)||0; qty = parseInt(qty)||1;
+  let unit = reg, totalOff = 0;
+  (discounts||[]).forEach(d => {
+    const t=d.type||"", a=parseFloat(d.amt)||0, scope=d.scope||"unit";
+    if(t==="Sale price") { if(a>0&&a<unit) unit=a; }
+    else if(COUPON_TYPES.has(t)) { scope==="total" ? totalOff+=a : unit=Math.max(0,unit-a); }
+    else if(t==="BOGO 50%") unit*=.5;
+    else if(t==="BOGO free") unit=0;
+  });
+  const pay = Math.max(0, unit*qty - totalOff);
+  return { pay, save: Math.max(0, reg*qty - pay), reg: reg*qty };
+}
+
+function discPills(discounts) {
+  const labels = { "Sale price": ["pb","Sale"], "Mfr coupon":["p-blue","Mfr"], "CVS coupon":["p-cvs","CVS"],
+    "WAG coupon":["p-wag","WAG"], "Target Circle":["p-tgt","Circle"], "Ralphs Digital":["p-ralph","Digital"],
+    "Store coupon":["p-gray","Store"], "BOGO 50%":["p-amber","BOGO 50%"], "BOGO free":["p-green","BOGO free"] };
+  return (discounts||[]).map(d => {
+    const a=parseFloat(d.amt)||0, info=labels[d.type];
+    if(!info||(!a&&!NO_AMT.has(d.type))) return "";
+    const scope = d.scope==="total"?" (total)":"";
+    const txt = NO_AMT.has(d.type) ? info[1] : `${info[1]} −${f$(a)}${scope}`;
+    return `<span class="pill ${info[0]}">${txt}</span>`;
+  }).join(" ");
+}
+
+// ─── FORM ─────────────────────────────────────────────────
+function toggleSection(bdId, hdId, chevId) {
+  const bd=$(bdId), hd=$(hdId), chev=$(chevId);
+  if(!bd)return;
+  const open = bd.style.display!=="none";
+  bd.style.display = open?"none":"block";
+  if(hd) hd.classList.toggle("open",!open);
+  if(chev) chev.textContent = open?"▼":"▲";
+}
+
+function addRow(item) {
+  rid++;
+  const id = "r"+rid;
+  const it = item||{};
+  let discs = it.discounts || (it.discType&&it.discType!=="None" ? [{type:it.discType,amt:it.discAmt||"",scope:"unit"}] : [{type:"Sale price",amt:"",scope:"unit"}]);
+  const tr = document.createElement("tr"); tr.id=id;
+  tr.innerHTML = `
+    <td><input data-f="name" value="${(it.name||"").replace(/"/g,"&quot;")}" placeholder="Item name" oninput="recalc()"/></td>
+    <td><input data-f="reg" type="number" value="${it.reg||""}" placeholder="0.00" min="0" step="0.01" oninput="recalc()" style="text-align:center"/></td>
+    <td id="${id}-dc"></td>
+    <td><input data-f="qty" type="number" value="${it.qty||1}" min="1" step="1" oninput="recalc()" style="text-align:center;width:44px"/></td>
+    <td>
+      <div style="font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;margin-bottom:3px">EB Earned</div>
+      <input data-f="ire" type="number" value="${it.ire||""}" placeholder="0.00" min="0" step="0.01" oninput="recalc()"
+        style="width:75px;text-align:center;border:2px solid var(--green);border-radius:6px;background:var(--gl);color:var(--green);font-weight:600;padding:5px"/>
+    </td>
+    <td class="tc2" id="${id}-pay" style="font-weight:600">—</td>
+    <td class="tc2 green" id="${id}-save">—</td>
+    <td><button class="btn-ic" onclick="removeRow('${id}')">✕</button></td>`;
+  $("f-rows").appendChild(tr);
+  renderDiscCell(id, discs, it.dealNote||"");
+  recalc();
+}
+
+function removeRow(id) { const el=$(id); if(el) el.remove(); recalc(); }
+
+function renderDiscCell(rowId, discs, dealNote) {
+  const cell = $(rowId+"-dc"); if(!cell) return;
+  const rows = discs.map((d,i) => {
+    const noAmt = NO_AMT.has(d.type);
+    const isCoupon = COUPON_TYPES.has(d.type);
+    const isTotal = d.scope==="total";
+    return `<div style="display:flex;gap:4px;align-items:center;margin-bottom:4px">
+      <select style="font-size:11px;padding:3px 4px;flex:1;min-width:110px" onchange="onDiscTypeChange('${rowId}',${i},this.value)">
+        ${DISC.map(opt=>`<option${opt===d.type?" selected":""}>${opt}</option>`).join("")}
+      </select>
+      ${noAmt ? `<span style="color:var(--gray);font-size:11px;width:58px;text-align:center">—</span>`
+        : `<input type="number" value="${d.amt||""}" placeholder="0.00" min="0" step="0.01" style="width:58px;text-align:center;padding:3px 5px;font-size:12px;border:1px solid var(--border);border-radius:4px" oninput="recalc()"/>`}
+      ${isCoupon&&!noAmt ? `<div style="display:flex;border:1px solid var(--border);border-radius:5px;overflow:hidden;font-size:10px;font-weight:700">
+          <button onclick="setScope('${rowId}',${i},'unit')" style="padding:2px 6px;border:none;background:${!isTotal?"var(--blue)":"#fff"};color:${!isTotal?"#fff":"var(--gray)"};cursor:pointer">/item</button>
+          <button onclick="setScope('${rowId}',${i},'total')" style="padding:2px 6px;border:none;background:${isTotal?"var(--blue)":"#fff"};color:${isTotal?"#fff":"var(--gray)"};cursor:pointer;border-left:1px solid var(--border)">/total</button>
+        </div>` : `<span style="width:74px"></span>`}
+      ${discs.length>1?`<button class="btn-ic" style="padding:1px 4px;font-size:13px" onclick="removeDisc('${rowId}',${i})">✕</button>`:`<span style="width:22px"></span>`}
+    </div>`;
+  }).join("");
+  cell.innerHTML = rows + `<div style="display:flex;gap:4px;margin-top:4px;align-items:center">
+    <button class="btn-ic" style="font-size:11px;padding:2px 8px;border:1px dashed var(--border);border-radius:4px;color:var(--blue);white-space:nowrap" onclick="addDisc('${rowId}')">+ coupon</button>
+    <input data-f="dealNote" value="${dealNote.replace(/"/g,"&quot;")}" placeholder="Deal note (optional)" oninput="recalc()"
+      style="font-size:11px;flex:1;padding:3px 6px;border:1px solid var(--border);border-radius:4px;color:var(--purple)"/>
+  </div>`;
+}
+
+function getDiscs(rowId) {
+  const cell = $(rowId+"-dc"); if(!cell) return [{type:"Sale price",amt:"",scope:"unit"}];
+  const divRows = [...cell.querySelectorAll("div[style*='margin-bottom:4px']")];
+  return divRows.map(row => {
+    const sel = row.querySelector("select");
+    const inp = row.querySelector("input[type='number']");
+    const btns = [...row.querySelectorAll("div > button")];
+    const scope = btns.length>=2 && btns[1].style.background.includes("var(--blue)") ? "total" : "unit";
+    return { type: sel?sel.value:"Sale price", amt: inp?inp.value:"", scope };
+  });
+}
+
+function getCellNote(rowId) {
+  const cell = $(rowId+"-dc"); if(!cell) return "";
+  return (cell.querySelector('[data-f="dealNote"]')||{}).value||"";
+}
+
+function onDiscTypeChange(rowId, idx, val) {
+  const d=getDiscs(rowId), n=getCellNote(rowId);
+  if(d[idx]) d[idx].type=val;
+  renderDiscCell(rowId, d, n); recalc();
+}
+function setScope(rowId, idx, scope) {
+  const d=getDiscs(rowId), n=getCellNote(rowId);
+  if(d[idx]) d[idx].scope=scope;
+  renderDiscCell(rowId, d, n); recalc();
+}
+function addDisc(rowId) {
+  const d=getDiscs(rowId), n=getCellNote(rowId);
+  d.push({type:"Sale price",amt:"",scope:"unit"});
+  renderDiscCell(rowId, d, n); recalc();
+}
+function removeDisc(rowId, idx) {
+  let d=getDiscs(rowId), n=getCellNote(rowId);
+  d.splice(idx,1); if(!d.length) d=[{type:"Sale price",amt:"",scope:"unit"}];
+  renderDiscCell(rowId, d, n); recalc();
+}
+
+function getFormItems() {
+  return [...$("f-rows").querySelectorAll("tr")].map(tr => {
+    const g = f => (tr.querySelector(`[data-f="${f}"]`)||{}).value||"";
+    return { name:g("name"), reg:g("reg"), discounts:getDiscs(tr.id), qty:g("qty"), dealNote:getCellNote(tr.id), ire:g("ire") };
+  });
+}
+
+function recalc() {
+  const rows = [...$("f-rows").querySelectorAll("tr")];
+  let tP=0,tS=0,tR=0,tE=0;
+  getFormItems().forEach((it,i) => {
+    const c = calcItem(it.reg, it.discounts, it.qty);
+    const pay=$(rows[i].id+"-pay"), save=$(rows[i].id+"-save");
+    if(pay) pay.textContent = c.reg>0 ? f$(c.pay) : "—";
+    if(save) save.textContent = c.save>0 ? f$(c.save) : "—";
+    tP+=c.pay; tS+=c.save; tR+=c.reg; tE+=parseFloat(it.ire)||0;
+  });
+  const eu=parseFloat(($("f-used")||{}).value)||0;
+  const pr=parseFloat(($("f-promo")||{}).value)||0;
+  const ore=parseFloat(($("f-orderre")||{}).value)||0;
+  const fp=Math.max(0,tP-eu-pr);
+  const el=$("f-sum");
+  if(el) el.innerHTML = tR>0
+    ? `Reg <b>${f$(tR)}</b> → subtotal <b>${f$(tP)}</b>${pr>0?` − promo <b>${f$(pr)}</b>`:""}${eu>0?` − rewards <b>${f$(eu)}</b>`:""} → card <b>${f$(fp)}</b> · saved <b class="green">${f$(tS+pr+tE+ore)}</b>${(tE+ore)>0?` · earned <b class="green">+${f$(tE+ore)}</b>`:""}`
+    : "";
+}
+
+function submitTrip() {
+  const store = ($("f-store")||{}).value?.trim();
+  if(!store) { const e=$("f-err"); if(e) e.textContent="Enter store name."; return; }
+  const eu = parseFloat(($("f-used")||{}).value)||0;
+  const bal = getAvailable(cur);
+  if(eu>bal+.01) { const e=$("f-err"); if(e) e.textContent=`Only ${f$(bal)} available.`; return; }
+  const e=$("f-err"); if(e) e.textContent="";
+  const items = getFormItems().filter(it=>it.name||parseFloat(it.reg));
+  const tots = items.reduce((a,it)=>{ const c=calcItem(it.reg,it.discounts,it.qty); return{pay:a.pay+c.pay,save:a.save+c.save,reg:a.reg+c.reg}; },{pay:0,save:0,reg:0});
+  const pr = parseFloat(($("f-promo")||{}).value)||0;
+  const ore = parseFloat(($("f-orderre")||{}).value)||0;
+  const ire = items.reduce((a,it)=>a+(parseFloat(it.ire)||0),0);
+  const re = ore+ire;
+  D[cur].trips.push({
+    id:Date.now(), date:$("f-date").value, store,
+    type:$("f-type").value, status:$("f-status").value,
+    items, ru:eu, re, orderRe:ore, itemRe:ire, pr,
+    subtotal:tots.pay, finalPay:Math.max(0,tots.pay-eu-pr),
+    totalSaved:tots.save+pr+re, regTotal:tots.reg, notes:""
+  });
+  saveStore(cur);
+  addTripToInv(D[cur].trips[D[cur].trips.length-1]);
+  syncIncomingFromTrips();
+  $("f-rows").innerHTML=""; rid=0; addRow();
+  ["f-used","f-promo","f-orderre"].forEach(id=>{ const el=$(id); if(el) el.value=""; });
+  const btn=$("f-submit");
+  if(btn){btn.textContent="✓ Saved!";btn.className="btn btn-ok";setTimeout(()=>{btn.textContent="Submit trip";btn.className="btn btn-dk";},2000);}
+  renderAll();
+}
+
+// ─── EDIT MODAL ───────────────────────────────────────────
+function openEdit(tripId) {
+  const t = D[cur].trips.find(x=>x&&x.id===tripId);
+  if(!t) return;
+  editId = tripId;
+  const set2 = (id,v) => { const el=$(id); if(el) el.value=v||""; };
+  set2("e-status", t.status||"Pending");
+  set2("e-type", t.type||"Pickup");
+  set2("e-order-re", t.orderRe||"");
+  set2("e-item-re", t.itemRe||"");
+  set2("e-used", t.ru||"");
+  set2("e-promo", t.pr||"");
+  set2("e-notes", t.notes||"");
+  updateETotal();
+  $("edit-modal").classList.add("show");
+}
+
+function closeEdit() { $("edit-modal").classList.remove("show"); editId=null; }
+
+function updateETotal() {
+  const o=parseFloat(($("e-order-re")||{}).value)||0;
+  const i=parseFloat(($("e-item-re")||{}).value)||0;
+  set("e-total-re", f$(o+i));
+}
+
+function saveEdit() {
+  const t = D[cur].trips.find(x=>x&&x.id===editId);
+  if(!t) { closeEdit(); return; }
+  const oldRE=t.re||0, oldRU=t.ru||0, oldPR=t.pr||0;
+  const ore = parseFloat(($("e-order-re")||{}).value)||0;
+  const ire = parseFloat(($("e-item-re")||{}).value)||0;
+  const ru  = parseFloat(($("e-used")||{}).value)||0;
+  const pr  = parseFloat(($("e-promo")||{}).value)||0;
+  t.status = ($("e-status")||{}).value||t.status;
+  t.type   = ($("e-type")||{}).value||t.type;
+  t.notes  = ($("e-notes")||{}).value||"";
+  t.orderRe=ore; t.itemRe=ire; t.re=ore+ire;
+  t.ru=ru; t.pr=pr;
+  t.finalPay=Math.max(0,t.subtotal-pr-ru);
+  t.totalSaved=(t.totalSaved-oldRE-oldRU-oldPR)+(ore+ire)+ru+pr;
+  saveStore(cur); syncIncomingFromTrips(); closeEdit(); renderAll();
+}
+
+// ─── MARK ITEM EB RECEIVED ────────────────────────────────
+function markItemEB(tripId, itemIdx) {
+  const t = D[cur].trips.find(x=>x&&x.id===tripId); if(!t) return;
+  const it = (t.items||[])[itemIdx]; if(!it) return;
+  const val = prompt(`Enter EB received for "${it.name||"this item"}" ($):`, it.ire||"");
+  if(val===null) return;
+  const amt = parseFloat(val)||0;
+  const oldIre = parseFloat(it.ire)||0;
+  it.ire=amt; it.ireReceived=true;
+  t.itemRe=(t.items||[]).reduce((a,x)=>a+(parseFloat(x.ire)||0),0);
+  t.re=(t.orderRe||0)+t.itemRe;
+  t.totalSaved=t.totalSaved-oldIre+amt;
+  saveStore(cur); renderAll();
+}
+
+function markOrderEB(tripId) {
+  const t = D[cur].trips.find(x=>x&&x.id===tripId); if(!t) return;
+  const val = prompt("Enter order-level reward received ($):", t.orderRe||"");
+  if(val===null) return;
+  const amt=parseFloat(val)||0, old=t.orderRe||0;
+  t.orderRe=amt; t.re=(t.orderRe)+(t.itemRe||0);
+  t.totalSaved=t.totalSaved-old+amt;
+  saveStore(cur); renderAll();
+}
+
+// ─── PENDING REWARDS ──────────────────────────────────────
+function addPending() {
+  const desc=($("p-desc")||{}).value||"";
+  const amt=parseFloat(($("p-amt")||{}).value)||0;
+  if(!desc&&!amt) return;
+  D[cur].pending.push({id:Date.now(),desc,amt,exp:($("p-exp")||{}).value||"",note:($("p-note")||{}).value||"",status:"pending"});
+  saveStore(cur);
+  ["p-desc","p-amt","p-note"].forEach(id=>{ const el=$(id);if(el)el.value=""; });
+  renderPending(); renderBal();
+}
+function markReceived(pid) {
+  const p=D[cur].pending.find(x=>x.id===pid); if(p) p.status="received";
+  saveStore(cur); renderPending(); renderBal();
+}
+function markUnreceived(pid) {
+  const p=D[cur].pending.find(x=>x.id===pid); if(p) p.status="pending";
+  saveStore(cur); renderPending(); renderBal();
+}
+function deletePending(pid) {
+  D[cur].pending=D[cur].pending.filter(x=>x.id!==pid);
+  saveStore(cur); renderPending(); renderBal();
+}
+
+function renderPending() {
+  const list=$("pend-list"); if(!list) return;
+  const items=D[cur].pending;
+  const badge=$("pend-badge");
+  const pc=items.filter(p=>p.status==="pending").length;
+  if(badge) badge.textContent=pc>0?`· ${pc} pending`:"";
+  if(!items.length){list.innerHTML=`<p style="font-size:13px;color:var(--gray);text-align:center;padding:12px">No pending rewards. Add one above.</p>`;return;}
+  const sorted=[...items].sort((a,b)=>b.id-a.id);
+  list.innerHTML=`<table><thead><tr>
+    <th style="min-width:200px">Description</th><th style="min-width:120px">Note</th>
+    <th class="tc2" style="min-width:80px">Amount</th><th class="tc2" style="min-width:90px">Expires</th>
+    <th class="tc2" style="min-width:140px">Status</th><th style="min-width:36px"></th>
+  </tr></thead><tbody>
+  ${sorted.map(p=>{
+    const rcv=p.status==="received";
+    return`<tr style="background:${rcv?"var(--gl)":"#fff"}">
+      <td style="font-weight:500">${p.desc||"—"}</td>
+      <td style="font-size:12px;color:var(--gray)">${p.note||"—"}</td>
+      <td class="tc2" style="font-weight:700;color:${rcv?"var(--green)":"var(--amber)"}">${f$(p.amt)}</td>
+      <td class="tc2" style="font-size:12px;color:var(--gray)">${p.exp||"—"}</td>
+      <td class="tc2">
+        ${rcv
+          ? `<span class="pill p-green">✓ Received</span> <button class="btn-ic" style="font-size:11px" onclick="markUnreceived(${p.id})" title="Undo">↩</button>`
+          : `<button class="btn-recv" onclick="markReceived(${p.id})">✓ Mark Received</button>`}
+      </td>
+      <td class="tc2"><button class="btn-ic" onclick="deletePending(${p.id})" title="Delete">🗑</button></td>
+    </tr>`;
+  }).join("")}
+  </tbody></table>`;
+}
+
+// ─── RENDER ───────────────────────────────────────────────
+function renderBal() {
+  const s=cur,st=STORES[s],d=D[s];
+  const avail=getAvailable(s),pend=getPending(s);
+  const earned=d.trips.filter(Boolean).reduce((a,t)=>a+(t.re||0),0);
+  const used=d.trips.filter(Boolean).reduce((a,t)=>a+(t.ru||0),0);
+  set("bal-label", st.rLabel+" Balance");
+  set("bal-num", f$(avail), "bnum "+st.tabCls);
+  set("bal-sub", `Starting ${f$(d.bal)} + earned ${f$(earned)} − used ${f$(used)} = ${f$(avail)} available`);
+  set("bal-pending", f$(pend));
+  set("bal-earned", f$(earned));
+  set("bal-used", f$(used));
+  set("bal-hint", st.hint);
+  const si=$("bal-start-in"); if(si) si.value=d.bal;
+  const fl=$("f-bal"); if(fl) fl.textContent=f$(avail);
+  const ul=$("f-used-lbl"); if(ul) ul.textContent=st.short+" used ($)";
+  const ol=$("f-orderre-lbl"); if(ol) ol.textContent=`Order-level ${st.short} ($)`;
+  const eul=$("e-used-lbl"); if(eul) eul.textContent=st.short+" used ($)";
+  const eel=$("e-item-re")?.previousElementSibling?.querySelector("label");
+}
+
+function toggleEditBal() {
+  const ed=$("bal-edit"); if(!ed) return;
+  ed.style.display = ed.style.display==="none"?"block":"none";
+}
+function saveStartBal() {
+  D[cur].bal=parseFloat(($("bal-start-in")||{}).value)||0;
+  saveStore(cur); toggleEditBal(); renderAll();
+}
+
+function switchStore(s) {
+  cur=s;
+  Object.keys(STORES).forEach(k=>{
+    const tab=$(id=`tab-${k}`);
+    if(tab) tab.className="tab"+(k===s?" on "+STORES[k].tabCls:"");
+  });
+  const fn=$("f-store"); if(fn) fn.value=STORES[s].name;
+  renderAll(); renderPending();
+}
+
+function renderAll() {
+  renderBal();
+  const s=cur,d=D[s],st=STORES[s];
+  const sorted=[...d.trips].filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  const tc=$("trip-count"); if(tc) tc.textContent=sorted.length+" trip"+(sorted.length!==1?"s":"");
+  const ledger=$("ledger"); if(!ledger) return;
+
+  if(!sorted.length){
+    ledger.innerHTML=`<div class="card"><div class="empty"><div style="font-size:32px">📋</div><p style="margin-top:8px;font-size:15px;font-weight:600">No trips yet</p><p style="font-size:13px;margin-top:4px">Fill in the form above and click Submit trip.</p></div></div>`;
+    const sb=$("stats"); if(sb) sb.style.display="none"; return;
+  }
+
+  let runBal = d.bal + d.pending.filter(p=>p.status==="received").reduce((a,p)=>a+(p.amt||0),0);
+  
+  ledger.innerHTML = sorted.map(t=>{
+    const rb=runBal;
+    runBal += (t.re||0) - (t.ru||0);
+    const ra=runBal;
+    const tpc=TYPE_PILL[t.type]||"p-gray", spc=STAT_PILL[t.status]||"p-amber";
+    const storePillCls = s==="cvs"?"p-cvs":s==="wag"?"p-wag":s==="tgt"?"p-tgt":s==="ralph"?"p-ralph":"p-dollar";
+
+    const itemRows = (t.items||[]).map((it,iIdx)=>{
+      const discs = it.discounts||(it.discType&&it.discType!=="None"?[{type:it.discType,amt:it.discAmt,scope:"unit"}]:[]);
+      const c = calcItem(it.reg, discs, it.qty);
+      const pills = discPills(discs);
+      const ire = parseFloat(it.ire)||0;
+      const qty = parseInt(it.qty)||1;
+      const hasNote = it.dealNote&&it.dealNote.trim();
+      return `<tr>
+        <td>
+          <span style="font-weight:500">${it.name||"—"}${qty>1?` <span style="font-size:11px;color:var(--gray)">×${qty}</span>`:""}</span>
+          ${hasNote?`<div style="font-size:11px;color:var(--purple);margin-top:2px;font-style:italic">🏷 ${it.dealNote}</div>`:""}
+        </td>
+        <td>${it.reg?f$(it.reg):"—"}</td>
+        <td>${pills?`<div style="display:flex;flex-wrap:wrap;gap:3px">${pills}</div>`:`<span style="color:var(--gray)">—</span>`}</td>
+        <td class="tc2" style="font-weight:600">${f$(c.pay)}</td>
+        <td class="tc2" style="color:var(--gray);text-decoration:line-through;font-size:11px">${c.reg>0?f$(c.reg):"—"}</td>
+        <td class="tc2 green" style="font-weight:600">${c.save>0?f$(c.save):"—"}</td>
+        <td class="tc2">
+          ${ire>0 ? `<span class="pill p-green">+${f$(ire)}</span>`
+            : `<span style="color:var(--gray)">—</span>`}
+        </td>
+        <td class="tc2">
+          <button onclick="markItemEB(${t.id},${iIdx})"
+            style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:6px;cursor:pointer;
+              border:1.5px solid ${ire?'var(--green)':'var(--amber)'};
+              background:${ire?'var(--gl)':'var(--al)'};
+              color:${ire?'var(--green)':'var(--amber)'}"
+            title="${ire?'Update EB received for this item':'Click when item EB posts to your card'}">
+            ${ire?`✓ +${f$(ire)}`:'⏳ EB?'}
+          </button>
+        </td>
+      </tr>`;
+    }).join("");
+
+    const pr=t.pr||0;
+    const foot = [
+      `<div class="sf"><p>Reg total</p><p style="text-decoration:line-through;color:var(--gray)">${f$(t.regTotal)}</p></div>`,
+      `<div class="sf"><p>After coupons</p><p>${f$(t.subtotal)}</p></div>`,
+      pr>0?`<div class="sf"><p style="color:var(--blue)">Promo</p><p style="color:var(--blue)">−${f$(pr)}</p></div>`:"",
+      (t.ru||0)>0?`<div class="sf"><p class="amber">${st.short} used</p><p class="amber">−${f$(t.ru)}</p></div>`:"",
+      `<div class="sf"><p>Card charged</p><p><b>${f$(t.finalPay)}</b></p></div>`,
+      `<div class="sf"><p class="green">Total saved</p><p class="green"><b>${f$(t.totalSaved)}</b></p></div>`,
+      (t.orderRe||0)>0?`<div class="sf"><p class="green">${st.short} order reward</p><p class="green">+${f$(t.orderRe)}</p></div>`:"",
+      (t.itemRe||0)>0?`<div class="sf"><p class="green">${st.short} item rewards</p><p class="green">+${f$(t.itemRe)}</p></div>`:"",
+      t.notes?`<div class="sf"><p>Note</p><p style="font-size:12px;font-weight:400;color:var(--gray)">${t.notes}</p></div>`:"",
+    ].join("");
+
+    return `<div class="card">
+      <div class="trip-hd">
+        <span style="font-weight:700;font-size:15px">${t.store}</span>
+        <span style="color:var(--gray);font-size:12px">${t.date}</span>
+        <span class="pill ${storePillCls}">${st.short}</span>
+        <span class="pill ${tpc}">${t.type||"Pickup"}</span>
+        <span class="pill ${spc}">${t.status||"Pending"}</span>
+        <div class="trip-right">
+          <span style="font-size:12px;color:var(--gray)">${st.short}: ${f$(rb)} → <b class="green">${f$(ra)}</b></span>
+          <button onclick="markOrderEB(${t.id})"
+            style="font-size:12px;font-weight:600;padding:5px 12px;border-radius:6px;cursor:pointer;
+              border:1.5px solid ${t.orderRe?'var(--green)':'var(--amber)'};
+              background:${t.orderRe?'var(--gl)':'var(--al)'};
+              color:${t.orderRe?'var(--green)':'var(--amber)'}"
+            title="${t.orderRe?'Update order EB received':'Click when order-level EB posts to your card'}">
+            ${t.orderRe?`✓ Order EB +${f$(t.orderRe)}`:'⏳ Order EB?'}
+          </button>
+          <button class="btn btn-sm" onclick="openEdit(${t.id})">Edit</button>
+          <button class="btn-ic" onclick="deleteTrip(${t.id})" title="Delete">🗑</button>
+        </div>
+      </div>
+      ${itemRows?`<div class="trip-items"><table>
+        <thead><tr>
+          <th style="min-width:180px">Item</th><th style="min-width:68px">Reg $</th>
+          <th style="min-width:160px">Coupons</th>
+          <th class="tc2" style="min-width:68px">You pay</th>
+          <th class="tc2" style="min-width:68px">Reg</th>
+          <th class="tc2" style="min-width:68px">You save</th>
+          <th class="tc2" style="min-width:80px">${st.short} earned</th>
+          <th style="min-width:120px"></th>
+        </tr></thead>
+        <tbody>${itemRows}</tbody>
+      </table></div>`:""}
+      <div class="trip-foot">${foot}</div>
+    </div>`;
+  }).join("");
+
+  // sort for balance accumulation (oldest first for running balance)
+  let runB2 = d.bal + d.pending.filter(p=>p.status==="received").reduce((a,p)=>a+(p.amt||0),0);
+  [...d.trips].filter(Boolean).sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id).forEach(t=>{ runB2+=(t.re||0)-(t.ru||0); });
+
+  const aC=d.trips.filter(Boolean).reduce((a,t)=>a+t.finalPay,0);
+  const aS=d.trips.filter(Boolean).reduce((a,t)=>a+t.totalSaved,0);
+  const aRU=d.trips.filter(Boolean).reduce((a,t)=>a+(t.ru||0),0);
+  const aRE=d.trips.filter(Boolean).reduce((a,t)=>a+(t.re||0),0);
+  const aReg=d.trips.filter(Boolean).reduce((a,t)=>a+t.regTotal,0);
+  const sb=$("stats"); if(sb){
+    sb.style.display="grid";
+    sb.innerHTML=[["Trips",sorted.length,""],["Card charged",f$(aC),""],["Total saved",f$(aS),"green"],
+      [st.short+" spent",f$(aRU),"amber"],[st.short+" earned",f$(aRE),"green"],
+      ["Current balance",f$(runB2),"green"],["Savings rate",aReg>0?pct((aS+aRU)/aReg):"—","green"],
+    ].map(([l,v,c])=>`<div class="stat"><p>${l}</p><p class="${c}">${v}</p></div>`).join("");
+  }
+}
+
+function deleteTrip(id) {
+  if(!confirm("Delete this trip?")) return;
+  D[cur].trips=D[cur].trips.filter(t=>t&&t.id!==id);
+  saveStore(cur); renderAll();
+}
+
+// ─── PRELOADED DATA ───────────────────────────────────────
+const PRELOAD = {
+  cvs: {
+    bal: 12.20,
+    pending: [
+      {id:9001,desc:"$4 EB — Buy 2 Dove Body Wash 30.6oz",amt:4,exp:"2026-06-05",note:"Exp Jun 5 · MFR · Send to card",status:"pending"},
+      {id:9002,desc:"$10 EB — Spend $30 on Hello products",amt:10,exp:"2026-06-06",note:"Exp Jun 6 · Send to card",status:"pending"},
+      {id:9003,desc:"$0.21 EB — 2% back reward",amt:0.21,exp:"2026-09-30",note:"Exp Sep 30",status:"pending"},
+      {id:9004,desc:"$0.30 EB — 2% back reward",amt:0.30,exp:"2026-09-30",note:"Exp Sep 30",status:"pending"},
+      {id:9005,desc:"$3 EB — Buy 2 Lysol Wipes 75-80ct",amt:3,exp:"2026-06-29",note:"Exp Jun 29 · On card",status:"pending"},
+      {id:9006,desc:"$3 EB — Spend $15 on Lysol Spray",amt:3,exp:"2026-06-29",note:"Exp Jun 29 · On card",status:"pending"},
+    ],
+    trips: [
+      {id:1,date:"2026-05-29",store:"CVS",type:"Pickup",status:"Pending",notes:"Order #1518016036 — Tustin",
+       items:[{name:"Neutrogena Makeup Remover Towelettes 25CT",reg:"6.99",discounts:[{type:"Sale price",amt:"4.49",scope:"unit"}],qty:2,dealNote:"",ire:0}],
+       ru:0,re:0,orderRe:0,itemRe:0,pr:0,subtotal:8.98,finalPay:8.98,totalSaved:5.00,regTotal:13.98},
+      {id:2,date:"2026-05-29",store:"CVS",type:"Pickup",status:"Pending",notes:"Order #1518016066 — Tustin",
+       items:[{name:"Olay Ultra Moisture Body Wash Shea 35 OZ",reg:"13.99",discounts:[{type:"Sale price",amt:"10.99",scope:"unit"}],qty:1,dealNote:"",ire:0},
+              {name:"Olay Age Defy Body Wash 35 OZ",reg:"13.99",discounts:[{type:"Sale price",amt:"5.99",scope:"unit"}],qty:1,dealNote:"",ire:0},
+              {name:"Olay Fresh Radiance Body Wash 35 OZ",reg:"13.99",discounts:[{type:"Sale price",amt:"10.99",scope:"unit"}],qty:1,dealNote:"",ire:0}],
+       ru:0,re:0,orderRe:0,itemRe:0,pr:0,subtotal:27.97,finalPay:27.97,totalSaved:14.00,regTotal:41.97},
+      {id:3,date:"2026-05-29",store:"CVS",type:"Pickup",status:"Pending",notes:"Order #1518016070 — Tustin",
+       items:[{name:"L'Oreal Elvive Hyaluron Plump Conditioner 12.6 OZ",reg:"6.29",discounts:[{type:"Sale price",amt:"4.50",scope:"unit"}],qty:1,dealNote:"",ire:0},
+              {name:"L'Oreal Elvive Hyaluron Plump Shampoo 12.6 OZ",reg:"6.29",discounts:[{type:"Sale price",amt:"4.50",scope:"unit"}],qty:1,dealNote:"",ire:0}],
+       ru:0,re:0,orderRe:0,itemRe:0,pr:0,subtotal:9.00,finalPay:9.00,totalSaved:3.58,regTotal:12.58},
+      {id:4,date:"2026-05-29",store:"CVS",type:"Pickup",status:"Pending",notes:"Order #1518016102 — Tustin",
+       items:[{name:"Charmin Ultra Soft Toilet Paper 6 Mega Rolls",reg:"12.49",discounts:[{type:"Sale price",amt:"8.99",scope:"unit"}],qty:1,dealNote:"",ire:0},
+              {name:"Head & Shoulders Avocado Oil 2-in-1 12.5 OZ",reg:"7.79",discounts:[{type:"Sale price",amt:"4.67",scope:"unit"}],qty:1,dealNote:"BOGO 40% off",ire:0},
+              {name:"Head & Shoulders Green Apple 2-in-1 12.5 OZ",reg:"7.79",discounts:[{type:"Sale price",amt:"4.79",scope:"unit"}],qty:1,dealNote:"Buy 2 H&S → $3 mfr off",ire:0},
+              {name:"Tide PODS 3-in-1 Original 14 ct",reg:"7.99",discounts:[{type:"Sale price",amt:"4.49",scope:"unit"}],qty:1,dealNote:"",ire:0}],
+       ru:0,re:0,orderRe:0,itemRe:0,pr:0,subtotal:22.94,finalPay:22.94,totalSaved:13.12,regTotal:36.06},
+      {id:5,date:"2026-05-29",store:"CVS",type:"Shipping",status:"Pending",notes:"Order #1518016228 — Est. Jun 2",
+       items:[{name:"Neutrogena Hydro Boost Night Pressed Serum 1.7 OZ",reg:"25.79",discounts:[{type:"Sale price",amt:"16.79",scope:"unit"}],qty:1,dealNote:"$5 mfr + $4 CVS purchase",ire:0}],
+       ru:0,re:0,orderRe:0,itemRe:0,pr:0,subtotal:16.79,finalPay:16.79,totalSaved:9.00,regTotal:25.79},
+      {id:6,date:"2026-05-29",store:"CVS",type:"Shipping",status:"Pending",notes:"Order #1518016246 — Est. Jun 2",
+       items:[{name:"Speed Stick Irish Spring Antiperspirant 2.7 OZ 2-Pack",reg:"5.19",discounts:[{type:"Sale price",amt:"4.19",scope:"unit"}],qty:3,dealNote:"Spend $15 deodorant → $3 off",ire:0}],
+       ru:0,re:0,orderRe:0,itemRe:0,pr:0,subtotal:12.57,finalPay:12.57,totalSaved:3.00,regTotal:15.57},
+      {id:7,date:"2026-05-29",store:"CVS",type:"Shipping",status:"Pending",notes:"Order #1518016260 — Est. Jun 2",
+       items:[{name:"CVS Design Pro Toothbrush Soft 3 CT",reg:"3.59",discounts:[{type:"Sale price",amt:"2.17",scope:"unit"}],qty:4,dealNote:"BOGO 50% off",ire:0},
+              {name:"CVS Anticavity Mouthwash Eucalyptus 1 L",reg:"6.99",discounts:[{type:"Sale price",amt:"4.21",scope:"unit"}],qty:2,dealNote:"BOGO 50% off",ire:0},
+              {name:"CVS Comfort Floss Picks Mint 90 CT",reg:"2.89",discounts:[{type:"Sale price",amt:"1.74",scope:"unit"}],qty:2,dealNote:"BOGO 50% off",ire:0}],
+       ru:0,re:0,orderRe:0,itemRe:0,pr:0,subtotal:20.58,finalPay:20.58,totalSaved:13.54,regTotal:34.12},
+      {id:8,date:"2026-05-29",store:"CVS",type:"Shipping",status:"Pending",notes:"Order #1518016265 — Est. Jun 2",
+       items:[{name:"L'Oreal Telescopic Lift Waterproof Mascara 36HR",reg:"15.29",discounts:[{type:"Sale price",amt:"10.29",scope:"unit"}],qty:1,dealNote:"$3 mfr + $2 off $10 cosmetics",ire:0}],
+       ru:0,re:0,orderRe:0,itemRe:0,pr:0,subtotal:10.29,finalPay:10.29,totalSaved:5.00,regTotal:15.29},
+      {id:9,date:"2026-05-29",store:"CVS",type:"Shipping",status:"Pending",notes:"Order #1518019326 — EB used at checkout",
+       items:[{name:"Dove Refreshing Cucumber Green Tea Body Wash 30.6 OZ",reg:"13.79",discounts:[{type:"Sale price",amt:"5.36",scope:"unit"}],qty:2,dealNote:"Buy 2 Dove → $5 mfr + $10 ExtraCare Plus + $1.85 EB",ire:11.85}],
+       ru:11.85,re:11.85,orderRe:0,itemRe:11.85,pr:0,subtotal:10.72,finalPay:0,totalSaved:28.70,regTotal:27.58},
+      {id:10,date:"2026-05-29",store:"CVS",type:"Shipping",status:"Pending",notes:"Order #1518026386 — EB used at checkout",
+       items:[{name:"Playtex Sport Tampons 32 CT",reg:"9.99",discounts:[{type:"Sale price",amt:"3.73",scope:"unit"}],qty:1,dealNote:"$2 mfr + $2 off $8 feminine care",ire:0},
+              {name:"Tide Ultra Febreze Liquid 73 fl oz",reg:"16.79",discounts:[{type:"Sale price",amt:"7.58",scope:"unit"}],qty:1,dealNote:"$3 mfr + sale $14.99",ire:0},
+              {name:"Downy Scent Booster Beads 5.9 oz",reg:"7.59",discounts:[{type:"Sale price",amt:"3.46",scope:"unit"}],qty:1,dealNote:"Sale $5.49",ire:0},
+              {name:"Tide PODS 3-in-1 Original 14 ct",reg:"7.99",discounts:[{type:"Sale price",amt:"3.44",scope:"unit"}],qty:1,dealNote:"$1 mfr + sale $5.49",ire:10.75}],
+       ru:10.75,re:10.75,orderRe:0,itemRe:10.75,pr:0,subtotal:18.21,finalPay:7.46,totalSaved:34.90,regTotal:42.36},
+      {id:11,date:"2026-05-30",store:"CVS",type:"Same-day delivery",status:"Delivered",notes:"Order #1518028847",
+       items:[{name:"Lysol Disinfecting Wipes Mango Hibiscus 80 ct",reg:"10.79",discounts:[{type:"BOGO free",amt:"",scope:"unit"}],qty:2,dealNote:"Buy 2 Lysol Wipes → earn $3 EB",ire:0},
+              {name:"Lysol Disinfectant Spray Crisp Linen 19 oz",reg:"12.79",discounts:[{type:"Sale price",amt:"9.99",scope:"unit"}],qty:1,dealNote:"Spend $15 Lysol → earn $3 EB",ire:0},
+              {name:"Finish Jet-Dry Dishwasher Rinse Aid 8.45 oz",reg:"9.49",discounts:[{type:"Sale price",amt:"6.99",scope:"unit"}],qty:1,dealNote:"",ire:0}],
+       ru:0,re:0,orderRe:0,itemRe:0,pr:0,subtotal:27.76,finalPay:27.76,totalSaved:16.09,regTotal:43.86},
+    ]
+  },
+  wag: {
+    bal: 0,
+    pending: [
+      {id:8001,desc:"$15 myWalgreens Cash — Buy $45+ P&G products",amt:15,exp:"",note:"Order #215207791944 · May 31 pickup · Earned: Pending",status:"pending"},
+      {id:8002,desc:"$15 P&G Rebate (submit receipt separately)",amt:15,exp:"",note:"Submit at P&G Good Everyday app — NOT myWalgreens Cash",status:"pending"},
+    ],
+    trips: [
+      {id:200,date:"2026-05-29",store:"Walgreens",type:"Delivery",status:"Delivered",notes:"Order #215193429198 — MAY20 promo",
+       items:[{name:"Old Spice Antiperspirant Dry Spray 4.3 oz",reg:"6.74",discounts:[{type:"Mfr coupon",amt:"2.50",scope:"unit"}],qty:2,dealNote:"",ire:0},
+              {name:"Tampax Pearl Tampons Multipack 34 ea",reg:"9.37",discounts:[{type:"Mfr coupon",amt:"1.00",scope:"unit"}],qty:2,dealNote:"",ire:0},
+              {name:"Colgate Optic White Toothpaste 3.2 oz",reg:"5.40",discounts:[{type:"Mfr coupon",amt:"3.00",scope:"unit"}],qty:2,dealNote:"",ire:0},
+              {name:"Old Spice Deodorant Fresh 3.4 oz 3-Pack",reg:"9.59",discounts:[{type:"Mfr coupon",amt:"3.00",scope:"unit"}],qty:1,dealNote:"",ire:0},
+              {name:"Dove Men+Care Body Wash 18 fl oz",reg:"6.90",discounts:[{type:"Mfr coupon",amt:"2.50",scope:"unit"}],qty:2,dealNote:"",ire:0},
+              {name:"Always Ultra Thin Pads Overnight 50 ea",reg:"7.39",discounts:[{type:"Mfr coupon",amt:"2.00",scope:"unit"}],qty:1,dealNote:"",ire:0}],
+       ru:0,re:10.77,orderRe:10.77,itemRe:0,pr:12.33,subtotal:50.80,finalPay:38.47,totalSaved:35.33,regTotal:73.80},
+      {id:201,date:"2026-05-31",store:"Walgreens",type:"Pickup",status:"Pending",notes:"Order #215207791944 — Orange CA Store #10336",
+       items:[{name:"Bounty Select-A-Size Paper Towels Double Plus 103 ct",reg:"16.59",discounts:[{type:"Mfr coupon",amt:"2.00",scope:"unit"}],qty:1,dealNote:"$2 mfr · WAG10 promo · Buy $45+ P&G → $15 WAG Cash pending",ire:0},
+              {name:"Charmin 2-Ply Toilet Paper Mega Rolls 12 ct",reg:"16.59",discounts:[{type:"Mfr coupon",amt:"2.00",scope:"unit"}],qty:1,dealNote:"$2 mfr · WAG10 promo",ire:0},
+              {name:"Tide Liquid Laundry + Ultra Downy 73 fl oz",reg:"14.99",discounts:[{type:"Mfr coupon",amt:"3.00",scope:"unit"}],qty:1,dealNote:"$3 mfr · WAG10 promo",ire:0},
+              {name:"Tide Liquid Detergent Original 23 Loads",reg:"5.59",discounts:[{type:"Mfr coupon",amt:"1.00",scope:"unit"}],qty:1,dealNote:"$1 mfr · WAG10 promo",ire:0}],
+       ru:10.00,re:0,orderRe:0,itemRe:0,pr:4.20,subtotal:45.76,finalPay:31.71,totalSaved:12.20,regTotal:53.76},
+    ]
+  },
+  tgt:{bal:0,pending:[],trips:[]},
+  ralph:{bal:0,pending:[],trips:[]},
+  dollar:{bal:0,pending:[],trips:[]}
+};
+
+
+// ─── INVENTORY ───────────────────────────────────────────
+// Data: INV = { items:[{id,name,qty,qtyHome,qtyStorage,note,fromStore,addedDate}], txns:[{id,date,itemId,type,qty,from,to,note}] }
+const INV_KEY = "ct-inventory";
+const INV_VER = "ct-inv-v1";
+let INV = { items:[], txns:[] };
+let invActionMode = null, invActionItemId = null;
+
+function saveInv() {
+  localStorage.setItem(INV_KEY, JSON.stringify(INV));
+  syncInvToCloud(); // async, fire and forget
+}
+
+function loadInv() {
+  const s = localStorage.getItem(INV_KEY);
+  if(s) INV = JSON.parse(s);
+  else INV = {items:[],txns:[]};
+}
+
+function switchToInv() {
+  cur = "inv";
+  document.querySelectorAll(".tab").forEach(t=>{t.classList.remove("on","tc","tw","tt","tr","td");t.style.background="";t.style.color="";});
+  const tab=$("tab-inv"); if(tab){tab.style.background="#1e293b";tab.style.color="#fff";}
+  // hide main store UI cards
+  const hideIds=["bbar","ledger","stats","trip-count"];
+  hideIds.forEach(id=>{const el=$(id);if(el)el.style.display="none";});
+  // hide the pending card and form card by finding card parents
+  const pendCard=$("pend-hd")?.closest?.(".card"); if(pendCard)pendCard.style.display="none";
+  const formCard=$("form-hd")?.closest?.(".card"); if(formCard)formCard.style.display="none";
+  const secBar=document.querySelector(".wrap > div[style*='justify-content']"); // ledger heading row
+  // hide ledger label row
+  const allDivs=document.querySelectorAll(".wrap > div");
+  allDivs.forEach(d=>{if(d.id&&["ledger","stats"].includes(d.id))d.style.display="none";});
+  // also hide the "Ledger / X trips" header div
+  const ledgerHdr=Array.from(document.querySelectorAll(".wrap > div")).find(d=>d.querySelector("#trip-count"));
+  if(ledgerHdr)ledgerHdr.style.display="none";
+  const inv=$("inv-panel");if(inv)inv.style.display="block";
+  syncIncomingFromTrips();
+  renderInv();
+}
+
+function switchStore(s) {
+  cur = s;
+  const inv=$("inv-panel");if(inv)inv.style.display="none";
+  // restore main store UI
+  const showIds=["bbar","ledger","stats"];
+  showIds.forEach(id=>{const el=$(id);if(el)el.style.display=["stats"].includes(id)?"":(id==="ledger"?"block":"block");});
+  const pendCard=$("pend-hd")?.closest?.(".card"); if(pendCard)pendCard.style.display="block";
+  const formCard=$("form-hd")?.closest?.(".card"); if(formCard)formCard.style.display="block";
+  // restore ledger header row
+  const allDivs=document.querySelectorAll(".wrap > div");
+  allDivs.forEach(d=>{if(d.id&&["ledger","stats"].includes(d.id))d.style.display="";});
+  const ledgerHdr=Array.from(allDivs).find(d=>d.querySelector("#trip-count"));
+  if(ledgerHdr)ledgerHdr.style.display="";
+  // update tab styles
+  document.querySelectorAll(".tab").forEach(t=>{t.classList.remove("on","tc","tw","tt","tr","td");t.style.background="";t.style.color="";});
+  const tab=$("tab-"+s); if(tab) tab.classList.add("on",STORES[s].tabCls);
+  const fn=$("f-store"); if(fn) fn.value=STORES[s].name;
+  renderAll(); renderPending();
+}
+
+// When a trip is submitted, add items to INV as incoming
+function addTripToInv(trip) {
+  (trip.items||[]).forEach(it=>{
+    if(!it.name||!it.name.trim()) return;
+    const qty = parseInt(it.qty)||1;
+    const existing = INV.items.find(i=>i.tripItemKey===`${trip.id}-${it.name}`);
+    if(!existing) {
+      INV.items.push({
+        id: Date.now()+Math.random(),
+        name: it.name.trim(),
+        qty:0, qtyHome:0, qtyStorage:0,
+        incomingQty: qty,
+        incomingLoc: "Home",
+        status: "incoming",
+        tripId: trip.id, tripItemKey:`${trip.id}-${it.name}`,
+        tripStatus: trip.status, store: trip.store,
+        addedDate: trip.date, note:""
+      });
+    }
+  });
+  saveInv();
+}
+
+// Check all incoming items against current trip statuses
+function syncIncomingFromTrips() {
+  const allTrips = Object.keys(STORES).flatMap(s=>D[s]?D[s].trips.filter(Boolean):[]);
+  INV.items.forEach(item=>{
+    if(item.status==="incoming"&&item.tripId) {
+      const trip = allTrips.find(t=>t.id===item.tripId);
+      if(trip) item.tripStatus=trip.status;
+    }
+  });
+  saveInv();
+}
+
+// When incoming is confirmed (Delivered / picked up), move to inventory
+function confirmIncoming(itemId, qty, loc) {
+  const item = INV.items.find(i=>i.id===itemId); if(!item) return;
+  const q = parseInt(qty)||item.incomingQty||1;
+  item.status="active";
+  if(loc==="Storage") item.qtyStorage+=q; else item.qtyHome+=q;
+  item.qty = item.qtyHome+item.qtyStorage;
+  item.incomingQty=0;
+  INV.txns.push({id:Date.now(),date:new Date().toISOString().slice(0,10),itemId:item.id,
+    type:"receive",qty:q,from:"incoming",to:loc,note:"Received from "+item.store});
+  saveInv(); renderInv();
+}
+
+function openAddInv() { $("add-inv-modal").classList.add("show"); }
+function closeAddInv() { $("add-inv-modal").classList.remove("show"); }
+function saveAddInv() {
+  const name=($("ai-name")||{}).value?.trim();
+  if(!name) return;
+  const qty=parseInt(($("ai-qty")||{}).value)||1;
+  const loc=($("ai-loc")||{}).value||"Home";
+  const note=($("ai-note")||{}).value||"";
+  INV.items.push({id:Date.now(),name,qty,
+    qtyHome:loc==="Home"?qty:0, qtyStorage:loc==="Storage"?qty:0,
+    status:"active",addedDate:new Date().toISOString().slice(0,10),store:"Manual",note});
+  INV.txns.push({id:Date.now()+1,date:new Date().toISOString().slice(0,10),
+    itemId:INV.items[INV.items.length-1].id,type:"add",qty,from:"",to:loc,note:"Manually added"});
+  saveInv(); closeAddInv();
+  const el=$("ai-name");if(el)el.value="";
+  const el2=$("ai-qty");if(el2)el2.value="1";
+  renderInv();
+}
+
+function openTransfer(itemId) {
+  const item=INV.items.find(i=>i.id===itemId);if(!item)return;
+  invActionMode="transfer"; invActionItemId=itemId;
+  set("iam-title","Transfer Item");
+  set("iam-item-name",item.name);
+  const fields=$("iam-fields"); if(!fields)return;
+  fields.innerHTML=`
+    <div class="g2" style="margin-bottom:12px">
+      <div><label>Move from</label><select id="iam-from">
+        ${item.qtyHome>0?`<option>Home</option>`:""}
+        ${item.qtyStorage>0?`<option>Storage</option>`:""}
+      </select></div>
+      <div><label>Move to</label><select id="iam-to"><option>Home</option><option>Storage</option></select></div>
+    </div>
+    <div style="margin-bottom:12px"><label>Quantity to transfer</label>
+      <input type="number" id="iam-qty" min="1" step="1" value="1" style="text-align:center"/>
+    </div>`;
+  const btn=$("iam-save-btn");if(btn){btn.textContent="Transfer";btn.onclick=doTransfer;}
+  $("inv-action-modal").classList.add("show");
+}
+
+function openUse(itemId) {
+  const item=INV.items.find(i=>i.id===itemId);if(!item)return;
+  invActionMode="use"; invActionItemId=itemId;
+  set("iam-title","Use / Remove Item");
+  set("iam-item-name",item.name+" (Home: "+item.qtyHome+" · Storage: "+item.qtyStorage+")");
+  const fields=$("iam-fields"); if(!fields)return;
+  fields.innerHTML=`
+    <div class="g2" style="margin-bottom:12px">
+      <div><label>Remove from</label><select id="iam-from">
+        ${item.qtyHome>0?`<option>Home</option>`:""}
+        ${item.qtyStorage>0?`<option>Storage</option>`:""}
+      </select></div>
+      <div><label>Quantity to remove</label>
+        <input type="number" id="iam-qty" min="1" step="1" value="1" style="text-align:center"/>
+      </div>
+    </div>`;
+  const btn=$("iam-save-btn");if(btn){btn.textContent="Remove from inventory";btn.onclick=doUse;}
+  $("inv-action-modal").classList.add("show");
+}
+
+function closeInvAction() { $("inv-action-modal").classList.remove("show"); }
+
+function doTransfer() {
+  const item=INV.items.find(i=>i.id===invActionItemId);if(!item)return;
+  const from=($("iam-from")||{}).value, to=($("iam-to")||{}).value;
+  const qty=Math.min(parseInt(($("iam-qty")||{}).value)||1, from==="Home"?item.qtyHome:item.qtyStorage);
+  const note=($("iam-note")||{}).value||"";
+  if(from===to){closeInvAction();return;}
+  if(from==="Home"){item.qtyHome=Math.max(0,item.qtyHome-qty);item.qtyStorage+=qty;}
+  else{item.qtyStorage=Math.max(0,item.qtyStorage-qty);item.qtyHome+=qty;}
+  item.qty=item.qtyHome+item.qtyStorage;
+  INV.txns.push({id:Date.now(),date:new Date().toISOString().slice(0,10),itemId:item.id,
+    type:"transfer",qty,from,to,note});
+  saveInv(); closeInvAction(); renderInv();
+}
+
+function doUse() {
+  const item=INV.items.find(i=>i.id===invActionItemId);if(!item)return;
+  const from=($("iam-from")||{}).value;
+  const qty=Math.min(parseInt(($("iam-qty")||{}).value)||1, from==="Home"?item.qtyHome:item.qtyStorage);
+  const note=($("iam-note")||{}).value||"";
+  if(from==="Home") item.qtyHome=Math.max(0,item.qtyHome-qty);
+  else item.qtyStorage=Math.max(0,item.qtyStorage-qty);
+  item.qty=item.qtyHome+item.qtyStorage;
+  if(item.qty===0) item.status="depleted";
+  INV.txns.push({id:Date.now(),date:new Date().toISOString().slice(0,10),itemId:item.id,
+    type:"use",qty,from,to:"",note:note||"Removed from inventory"});
+  saveInv(); closeInvAction(); renderInv();
+}
+
+function renderInv() {
+  renderIncoming();
+  renderInvTable();
+  renderTxLog();
+}
+
+function renderIncoming() {
+  const list=$("inv-incoming-list"),badge=$("inv-incoming-count");
+  if(!list)return;
+  const incoming=INV.items.filter(i=>i.status==="incoming");
+  if(badge)badge.textContent=incoming.length>0?`(${incoming.length})`:"";
+  if(!incoming.length){list.innerHTML=`<p style="font-size:13px;color:var(--gray);text-align:center;padding:16px">No incoming items. Items from pending trips will appear here.</p>`;return;}
+  list.innerHTML=incoming.map(item=>{
+    const arrived=["Delivered","Ready for pickup"].includes(item.tripStatus);
+    return`<div class="inv-incoming-row">
+      <div style="flex:1;min-width:160px">
+        <div style="font-weight:600">${item.name}</div>
+        <div style="font-size:12px;color:var(--gray);margin-top:2px">${item.store} · ${item.addedDate} · <span class="pill ${arrived?"p-green":"p-amber"}">${item.tripStatus||"Pending"}</span></div>
+      </div>
+      ${arrived?`
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px">
+          <label style="margin:0;font-size:11px">Qty</label>
+          <input type="number" value="${item.incomingQty||1}" min="1" step="1" id="iq-${item.id}" style="width:55px;text-align:center;padding:5px"/>
+          <label style="margin:0;font-size:11px">to</label>
+          <select id="il-${item.id}" style="width:90px;padding:5px"><option>Home</option><option>Storage</option></select>
+        </div>
+        <button class="btn btn-ok btn-sm" onclick="confirmIncoming(${item.id},($('iq-${item.id}')||{}).value,($('il-${item.id}')||{}).value)">✓ Receive</button>
+      </div>`:
+      `<span style="font-size:12px;color:var(--amber)">Waiting for delivery/pickup</span>`}
+    </div>`;
+  }).join("");
+}
+
+function renderInvTable() {
+  const wrap=$("inv-item-count"),tbl=$("inv-table-wrap");
+  const active=INV.items.filter(i=>i.status==="active"||i.qty>0);
+  if(wrap)wrap.textContent=active.length+" items";
+  if(!tbl)return;
+  if(!active.length){tbl.innerHTML=`<p style="font-size:13px;color:var(--gray);text-align:center;padding:16px">No inventory yet. Receive incoming items or add manually.</p>`;return;}
+  tbl.innerHTML=`<table>
+    <thead><tr>
+      <th style="min-width:200px">Item name</th>
+      <th style="min-width:60px" class="tc2">Total QTY</th>
+      <th style="min-width:80px" class="tc2">🏠 Home</th>
+      <th style="min-width:80px" class="tc2">📦 Storage</th>
+      <th style="min-width:80px">From</th>
+      <th style="min-width:220px"></th>
+    </tr></thead>
+    <tbody>
+    ${active.map(item=>`<tr>
+      <td style="font-weight:500">${item.name}</td>
+      <td class="tc2" style="font-weight:700;font-size:15px">${item.qty}</td>
+      <td class="tc2">${item.qtyHome>0?`<b>${item.qtyHome}</b>`:`<span style="color:var(--gray)">—</span>`}</td>
+      <td class="tc2">${item.qtyStorage>0?`<b style="color:var(--purple)">${item.qtyStorage}</b>`:`<span style="color:var(--gray)">—</span>`}</td>
+      <td style="font-size:12px;color:var(--gray)">${item.store||"—"}</td>
+      <td>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <button class="inv-loc-btn inv-transfer" onclick="openTransfer(${item.id})">⇄ Transfer</button>
+          <button class="inv-loc-btn inv-use" onclick="openUse(${item.id})">− Use / Remove</button>
+          <input placeholder="note..." style="font-size:11px;width:110px;padding:3px 6px;border:1px solid var(--border);border-radius:4px" 
+            onblur="updateItemNote(${item.id},this.value)" value="${item.note||""}"/>
+        </div>
+      </td>
+    </tr>`).join("")}
+    </tbody>
+  </table>`;
+}
+
+function updateItemNote(id,note){const i=INV.items.find(x=>x.id===id);if(i){i.note=note;saveInv();}}
+
+function renderTxLog() {
+  const wrap=$("inv-txlog"); if(!wrap)return;
+  if(!INV.txns.length){wrap.innerHTML=`<p style="font-size:13px;color:var(--gray);text-align:center;padding:16px">No transactions yet.</p>`;return;}
+  const sorted=[...INV.txns].sort((a,b)=>b.id-a.id);
+  const txIcons={receive:"📥",add:"➕",transfer:"⇄",use:"📤"};
+  const txColors={receive:"var(--green)",add:"var(--green)",transfer:"var(--blue)",use:"var(--red)"};
+  wrap.innerHTML=`<table>
+    <thead><tr>
+      <th>Date</th><th>Type</th><th style="min-width:200px">Item</th>
+      <th class="tc2">Qty</th><th>From</th><th>To</th><th>Note</th>
+    </tr></thead>
+    <tbody>
+    ${sorted.map(tx=>{
+      const item=INV.items.find(i=>i.id===tx.itemId);
+      return`<tr>
+        <td style="font-size:12px;color:var(--gray)">${tx.date}</td>
+        <td><span style="font-size:12px;font-weight:700;color:${txColors[tx.type]||"var(--gray)"}">${txIcons[tx.type]||"·"} ${tx.type}</span></td>
+        <td style="font-size:13px;font-weight:500">${item?item.name:"Deleted item"}</td>
+        <td class="tc2" style="font-weight:600">${tx.qty}</td>
+        <td style="font-size:12px;color:var(--gray)">${tx.from||"—"}</td>
+        <td style="font-size:12px;color:var(--gray)">${tx.to||"—"}</td>
+        <td style="font-size:12px;color:var(--gray)">${tx.note||"—"}</td>
+      </tr>`;
+    }).join("")}
+    </tbody>
+  </table>`;
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+(function init(){
+  // Load from localStorage first (instant)
+  loadInv();
+  const VER="ct-v2";
+  if(localStorage.getItem("ct-version")!==VER){
+    Object.keys(STORES).forEach(s=>{
+      const st=STORES[s];
+      ["storeKey","balKey","pendKey"].forEach(k=>localStorage.removeItem(st[k]));
+    });
+    localStorage.setItem("ct-version",VER);
+    localStorage.removeItem("ct-inv-seeded");
+  }
+  Object.keys(STORES).forEach(s=>{
+    const st=STORES[s];
+    const savedTrips=localStorage.getItem(st.storeKey);
+    const savedBal=localStorage.getItem(st.balKey);
+    const savedPend=localStorage.getItem(st.pendKey);
+    D[s]={
+      trips: savedTrips ? JSON.parse(savedTrips) : PRELOAD[s].trips,
+      bal: savedBal!==null ? parseFloat(savedBal) : PRELOAD[s].bal,
+      pending: savedPend ? JSON.parse(savedPend) : PRELOAD[s].pending
+    };
+    if(!savedTrips) localStorage.setItem(st.storeKey,JSON.stringify(D[s].trips));
+    if(savedBal===null) localStorage.setItem(st.balKey,String(D[s].bal));
+    if(!savedPend) localStorage.setItem(st.pendKey,JSON.stringify(D[s].pending));
+  });
+  if(!localStorage.getItem("ct-inv-seeded")) {
+    Object.keys(STORES).forEach(s=>{
+      (D[s]?.trips||[]).filter(Boolean).forEach(t=>addTripToInv(t));
+    });
+    saveInv();
+    localStorage.setItem("ct-inv-seeded","1");
+  }
+  $("f-date").value = new Date().toISOString().slice(0,10);
+  addRow();
+  switchStore("cvs");
+  renderPending();
+
+  // Then load from cloud and refresh (works on any device)
+  loadFromCloud().then(ok => {
+    if(ok) {
+      // Save cloud data to localStorage
+      Object.keys(STORES).forEach(s=>{
+        const st=STORES[s];
+        if(!D[s]) return;
+        localStorage.setItem(st.storeKey,JSON.stringify(D[s].trips));
+        localStorage.setItem(st.balKey,String(D[s].bal));
+        localStorage.setItem(st.pendKey,JSON.stringify(D[s].pending));
+      });
+      localStorage.setItem(INV_KEY,JSON.stringify(INV));
+      // Re-render with cloud data
+      renderAll();
+      renderPending();
+      if(cur==="inv") renderInv();
+    }
+  });
+})();
+</script>
+</body>
+</html>
